@@ -1,0 +1,19 @@
+{
+    "appId": "org.webosports.service.hwtest",
+    "allowedNames": [
+        "org.webosports.service.hwtest"
+    ],
+    "trustLevel": "oem",
+    "type": "privileged",
+    "permissions": [
+        {
+            "inbound": [
+                "*"
+            ],
+            "outbound": [
+                "*"
+            ],
+            "service": "org.webosports.service.hwtest"
+        }
+    ]
+}

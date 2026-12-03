@@ -1,0 +1,10 @@
+{
+    "org.webosports.app.hwtest-*": [
+        "hwtest.operation",
+        "application.operation"
+    ],
+    "org.webosports.app.hwtest": [
+        "hwtest.operation",
+        "application.operation"
+    ]
+}

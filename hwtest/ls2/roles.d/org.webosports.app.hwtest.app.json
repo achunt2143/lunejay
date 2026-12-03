@@ -1,0 +1,16 @@
+{
+    "appId": "org.webosports.app.hwtest",
+    "type": "regular",
+    "allowedNames": [
+        "org.webosports.app.hwtest-*",
+        ""
+    ],
+    "permissions": [
+        {
+            "service": "org.webosports.app.hwtest-*",
+            "outbound": [
+                "*"
+            ]
+        }
+    ]
+}

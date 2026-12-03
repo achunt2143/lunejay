@@ -1,0 +1,8 @@
+{
+    "allowedNames": [
+        "org.webosports.service.hwtest"
+    ],
+    "hwtest.operation": [
+        "dev"
+    ]
+}

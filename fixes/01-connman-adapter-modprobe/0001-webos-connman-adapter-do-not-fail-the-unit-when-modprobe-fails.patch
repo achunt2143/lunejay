@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Mon, 23 Nov 2026 08:20:00 -0500
+Subject: [PATCH] webos-connman-adapter: do not fail the unit when modprobe cdc_ether fails
+
+webos-connman-adapter.sh is the unit's ExecStartPost. On a Halium device the
+kernel's modules are in /vendor_dlkm/lib/modules, not /lib/modules/<version>, so
+`modprobe cdc_ether` exits 1 ("Module cdc_ether not found in directory
+/lib/modules/6.1.172"). systemd then fails the whole unit, kills the adapter and
+restarts it five seconds later: 793 restarts in 70 minutes on the Pixel 6a.
+While it loops, luna://com.webos.service.connectionmanager/getStatus answers
+errorCode 4 "Connman service unavailable", location says "wifi service is not
+running", and LunaDownloadMgr logs a parse error every five seconds, although
+ConnMan itself is connected.
+
+Loading a USB Ethernet driver is best effort, so a failure must not fail the unit.
+---
+--- a/meta-luneos/recipes-webos-ose/webos-connman-adapter/webos-connman-adapter/webos-connman-adapter.sh
++++ b/meta-luneos/recipes-webos-ose/webos-connman-adapter/webos-connman-adapter/webos-connman-adapter.sh
+@@ -24,5 +24,8 @@
+ 
+ if ! grep -qs qemu /etc/hostname ; then
+     sleep 5
+-    /sbin/modprobe cdc_ether
++    # The module may live outside /lib/modules (Halium: /vendor_dlkm/lib/modules), where
++    # modprobe cannot find it. That must not fail the unit: ExecStartPost failing makes
++    # systemd kill the adapter and restart it every 5 s, for ever.
++    /sbin/modprobe cdc_ether || true
+ fi
+--- a/meta-luneos/recipes-webos-ose/webos-connman-adapter/webos-connman-adapter.bb
++++ b/meta-luneos/recipes-webos-ose/webos-connman-adapter/webos-connman-adapter.bb
+@@ -17,7 +17,7 @@
+ 
+ PV = "1.1.0-51"
+ 
+-PR = "r25"
++PR = "r26"
+ 
+ inherit webos_component
+ inherit webos_ports_ose_repo

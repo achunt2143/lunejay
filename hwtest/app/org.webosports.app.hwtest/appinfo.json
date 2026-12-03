@@ -1,0 +1,16 @@
+{
+    "title": "Hardware Test",
+    "id": "org.webosports.app.hwtest",
+    "version": "1.0.0",
+    "vendor": "webOS Ports",
+    "type": "qml",
+    "main": "qml/main.qml",
+    "noWindow": true,
+    "useWebEngine": false,
+    "useLuneOSStyle": true,
+    "icon": "icon.png",
+    "splashicon": "icon.png",
+    "uiRevision": "2",
+    "requiredPermissions": [ "hwtest.operation", "application.operation" ],
+    "keywords": [ "Hardware", "Test", "Diagnostics", "Factory", "Sensors", "Touch", "Display", "Audio" ]
+}

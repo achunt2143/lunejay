@@ -1,0 +1,11 @@
+{
+    "hwtest.operation": [
+        "org.webosports.service.hwtest/getCatalog",
+        "org.webosports.service.hwtest/getResults",
+        "org.webosports.service.hwtest/runTest",
+        "org.webosports.service.hwtest/run",
+        "org.webosports.service.hwtest/setResult",
+        "org.webosports.service.hwtest/action",
+        "org.webosports.service.hwtest/watchInput"
+    ]
+}

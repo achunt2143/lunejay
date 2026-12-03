@@ -1,0 +1,3 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+exec node /usr/palm/services/org.webosports.service.hwtest/engine/cli.js "$@"

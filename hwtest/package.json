@@ -1,0 +1,9 @@
+{
+	"name": "org.webosports.service.hwtest",
+	"version": "1.0.0",
+	"description": "Hardware test suite for LuneOS devices",
+	"main": "service.js",
+	"private": true,
+	"engines": { "node": ">=22" },
+	"license": "GPL-3.0-or-later"
+}

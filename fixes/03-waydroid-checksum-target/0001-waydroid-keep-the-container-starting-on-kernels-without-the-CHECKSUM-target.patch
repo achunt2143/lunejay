@@ -1,0 +1,125 @@
+From 3807a1deda8d104b09ca5d974d77eeba0fc2d691 Mon Sep 17 00:00:00 2001
+From: Andrew Hunt <achunt@bellsouth.net>
+Date: Sun, 22 Nov 2026 18:07:59 -0500
+Subject: [PATCH] waydroid: keep the container starting on kernels without the
+ CHECKSUM target
+
+waydroid-net.sh aborts the whole container start when the iptables
+"-j CHECKSUM --checksum-fill" rule fails, which it does on any kernel built
+without CONFIG_NETFILTER_XT_TARGET_CHECKSUM. Found on the Pixel 6a (bluejay),
+whose prebuilt GKI kernel lacks it: the Android images downloaded fine, but
+"waydroid container start" died with "Command failed: waydroid-net.sh start"
+and the session never came up.
+
+Add 0014 so that one rule is allowed to fail, and bump PR so an installed
+waydroid picks the change up. Verified on the device by making the same edit to
+the installed script: the container starts, Android 13 boots and gets a DHCP
+lease, and the setup survives a reboot. The patch itself was only checked to
+apply to the installed script; the recipe has not been rebuilt.
+
+Enabling CONFIG_NETFILTER_XT_TARGET_CHECKSUM in the kernel remains the better
+fix where the kernel can be rebuilt; waydroid-anbox.cfg already does so for
+Yocto kernels.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../recipes-support/waydroid/waydroid.bb      |  3 +-
+ ...a-missing-CHECKSUM-target-stop-waydr.patch | 65 +++++++++++++++++++
+ 2 files changed, 67 insertions(+), 1 deletion(-)
+ create mode 100644 meta-luneos/recipes-support/waydroid/waydroid/0014-data-do-not-let-a-missing-CHECKSUM-target-stop-waydr.patch
+
+diff --git a/meta-luneos/recipes-support/waydroid/waydroid.bb b/meta-luneos/recipes-support/waydroid/waydroid.bb
+index 456d65983..c1f1c207d 100644
+--- a/meta-luneos/recipes-support/waydroid/waydroid.bb
++++ b/meta-luneos/recipes-support/waydroid/waydroid.bb
+@@ -16,7 +16,7 @@ PV = "${SPV}"
+ # Bumped whenever the shipped patches or helper scripts change: they alter what
+ # the package contains without moving SRCREV or PV, so without this an already
+ # installed waydroid stays at the previous build. Reset at the 1.6.3 move.
+-PR = "r18"
++PR = "r19"
+ 
+ # Pre-installed images, for machines whose system/vendor pairing is frozen.
+ #
+@@ -142,6 +142,7 @@ SRC_URI = "git://github.com/waydroid/waydroid.git;branch=main;protocol=https \
+     file://0011-images-say-what-a-download-will-take-and-fetch-it-th.patch \
+     file://0012-data-pass-SAM-s-launch-parameters-on-to-the-LuneOS-l.patch \
+     file://0013-notification_manager-leave-Android-s-own-system-noti.patch \
++    file://0014-data-do-not-let-a-missing-CHECKSUM-target-stop-waydr.patch \
+     file://waydroid-luneos-prepare.sh \
+     file://waydroid-luneos-prepare.service \
+     file://waydroid-luneos-session.sh \
+diff --git a/meta-luneos/recipes-support/waydroid/waydroid/0014-data-do-not-let-a-missing-CHECKSUM-target-stop-waydr.patch b/meta-luneos/recipes-support/waydroid/waydroid/0014-data-do-not-let-a-missing-CHECKSUM-target-stop-waydr.patch
+new file mode 100644
+index 000000000..b86ee1079
+--- /dev/null
++++ b/meta-luneos/recipes-support/waydroid/waydroid/0014-data-do-not-let-a-missing-CHECKSUM-target-stop-waydr.patch
+@@ -0,0 +1,65 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Andrew Hunt <achunt@bellsouth.net>
++Date: Sun, 22 Nov 2026 18:07:25 -0500
++Subject: [PATCH] data: do not let a missing CHECKSUM target stop waydroid-net
++
++waydroid-net.sh runs under "set -e" and its last start_iptables rule is
++
++    iptables -t mangle -A POSTROUTING -o waydroid0 -p udp --dport 68 \
++        -j CHECKSUM --checksum-fill
++
++On a kernel built without CONFIG_NETFILTER_XT_TARGET_CHECKSUM that rule fails
++("Warning: Extension CHECKSUM revision 0 not supported, missing kernel
++module?" / "iptables: No chain/target/match by that name"). set -e turns the
++failure into "Failed to setup waydroid-net", the script tears the bridge down
++again and "waydroid container start" aborts with
++
++    RuntimeError: Command failed: % .../waydroid-net.sh start
++
++so the session never starts. The images had downloaded fine; nothing on screen
++says why Android does not come up.
++
++Measured on a Pixel 6a (bluejay), whose prebuilt GKI 6.1 kernel lacks the
++option. With the rule allowed to fail the container starts, Android 13 boots
++and takes a DHCP lease on waydroid0.
++
++The rule is only a workaround for DHCP clients that reject replies carrying a
++partial checksum. Android's client took its lease without it here, and where
++the target exists the rule is still added. The matching delete in
++stop_iptables gets the same treatment so that stopping does not trip on the
++same kernel.
++
++The better fix, where the kernel can be rebuilt, is still to enable
++CONFIG_NETFILTER_XT_TARGET_CHECKSUM, as waydroid-anbox.cfg does for Yocto
++kernels; this keeps Waydroid working on kernels that cannot.
++
++Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
++---
++ data/scripts/waydroid-net.sh | 4 ++--
++ 1 file changed, 2 insertions(+), 2 deletions(-)
++
++diff --git a/data/scripts/waydroid-net.sh b/data/scripts/waydroid-net.sh
++index 3ce3910..3936eb9 100755
++--- a/data/scripts/waydroid-net.sh
+++++ b/data/scripts/waydroid-net.sh
++@@ -95,7 +95,7 @@ start_iptables() {
++     $IPTABLES_BIN $use_iptables_lock -I FORWARD -i ${LXC_BRIDGE} -j ACCEPT
++     $IPTABLES_BIN $use_iptables_lock -I FORWARD -o ${LXC_BRIDGE} -j ACCEPT
++     $IPTABLES_BIN $use_iptables_lock -t nat -A POSTROUTING -s ${LXC_NETWORK} ! -d ${LXC_NETWORK} -j MASQUERADE
++-    $IPTABLES_BIN $use_iptables_lock -t mangle -A POSTROUTING -o ${LXC_BRIDGE} -p udp -m udp --dport 68 -j CHECKSUM --checksum-fill
+++    $IPTABLES_BIN $use_iptables_lock -t mangle -A POSTROUTING -o ${LXC_BRIDGE} -p udp -m udp --dport 68 -j CHECKSUM --checksum-fill || true
++ }
++ 
++ start_nftables() {
++@@ -217,7 +217,7 @@ stop_iptables() {
++     $IPTABLES_BIN $use_iptables_lock -D FORWARD -i ${LXC_BRIDGE} -j ACCEPT
++     $IPTABLES_BIN $use_iptables_lock -D FORWARD -o ${LXC_BRIDGE} -j ACCEPT
++     $IPTABLES_BIN $use_iptables_lock -t nat -D POSTROUTING -s ${LXC_NETWORK} ! -d ${LXC_NETWORK} -j MASQUERADE
++-    $IPTABLES_BIN $use_iptables_lock -t mangle -D POSTROUTING -o ${LXC_BRIDGE} -p udp -m udp --dport 68 -j CHECKSUM --checksum-fill
+++    $IPTABLES_BIN $use_iptables_lock -t mangle -D POSTROUTING -o ${LXC_BRIDGE} -p udp -m udp --dport 68 -j CHECKSUM --checksum-fill || true
++     if [ "$LXC_IPV6_NAT" = "true" ]; then
++         $IP6TABLES_BIN $use_iptables_lock -t nat -D POSTROUTING -s ${LXC_IPV6_NETWORK} ! -d ${LXC_IPV6_NETWORK} -j MASQUERADE
++     fi
++-- 
++2.53.0
++
+-- 
+2.53.0
+

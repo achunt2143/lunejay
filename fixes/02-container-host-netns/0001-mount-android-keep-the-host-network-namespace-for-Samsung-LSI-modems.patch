@@ -1,0 +1,26 @@
+--- a/usr/bin/mount-android.sh	2026-11-23 08:53:19.519974171 -0500
++++ b/usr/bin/mount-android.sh	2026-11-23 08:53:19.618403232 -0500
+@@ -517,6 +517,23 @@
+             fi
+         done
+     fi
++    # Samsung LSI (Exynos, Google Tensor) is the same story again. rild_exynos reads
++    # the interface index of rmnet0.. in RilApplication::InitInstance; in the
++    # container's own namespace there is none, it logs "RIL RESET by RilApplication
++    # Init Fail" every two seconds and never registers a radio slot, so ofono has
++    # no modem and ofono-binder-wait gives up after 30 s. Measured on bluejay
++    # (Pixel 6a, Android 16 vendor): with "net" kept, ofono shows /ril_0.
++    # The Goodix fingerprint HAL has the same problem with its netlink socket
++    # (sendmsg: Connection refused, protocol 25 exists only in init_net).
++    if [ "$keep_net" = 0 ]; then
++        for f in "$ANDROID_ROOT"/vendor/bin/hw/rild_exynos "$ANDROID_ROOT"/vendor/bin/cbd; do
++            if [ -e "$f" ]; then
++                keep_net=1
++                keep_net_why="Samsung LSI modem (${f##*/})"
++                break
++            fi
++        done
++    fi
+ fi
+ if [ -w "$lxc_config" ]; then
+     keep_line=$(sed -n 's/^lxc\.namespace\.keep *= *//p' "$lxc_config" | head -n 1)
