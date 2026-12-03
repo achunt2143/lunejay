@@ -6,9 +6,10 @@ LuneOS on the **Google Pixel 6a (bluejay, Tensor GS101)**: the notes, fix patche
 |---|---|
 | [docs/BOOT-FIXES.md](docs/BOOT-FIXES.md) | every fix that gets the phone booting, with symptom, cause, commit, and whether it depends on the Android version |
 | [docs/BUILD-GUIDE.md](docs/BUILD-GUIDE.md) | source to flashed phone: layers, rootfs, boot image, userdata, flash, first-boot checks, pstore debugging |
+| [docs/ANDROID-12.md](docs/ANDROID-12.md) | the same phone on an Android 12 base (5.10 kernel): what differed, round by round |
 | [docs/REPOS-AND-BRANCHES.md](docs/REPOS-AND-BRANCHES.md) | which fork and branch holds each fix, and how to combine them |
 | [boot-fixes/](boot-fixes/) | write-ups and helper for the GPU (`mali_kbase`) and Wi-Fi P2P panics |
-| [fixes/](fixes/README.md) | post-boot hardware fixes 01-14 (haptics, torch, GNSS, barometer, camera, rootfs grow, cellular) as patches with READMEs |
+| [fixes/](fixes/README.md) | post-boot hardware fixes 01-15 (haptics, torch, GNSS, barometer, camera, rootfs grow, cellular) as patches with READMEs |
 | [hwtest/](hwtest/README.md) | `luneos-hwtest`: a test menu in the LuneOS look plus a CLI, 117 tests, with a cookbook |
 | [build/](build/) | `make-userdata.sh` and `flash.sh` |
 | [docs/history/](docs/history/) | the original patch inventory and diagnoses (partly superseded) |
@@ -17,7 +18,7 @@ LuneOS on the **Google Pixel 6a (bluejay, Tensor GS101)**: the notes, fix patche
 
 The phone boots LuneOS with working display, Wi-Fi, Bluetooth, audio, camera, GNSS, haptics, torch, barometer and sensors.
 Open: fingerprint (Trusty `tdp` filesystem is unusable), and cellular with a SIM (untested, no SIM).
-Base: Halium 16 vendor, 6.1.172 android14 GKI kernel, LuneOS `wrynose`. Nothing was tested on an Android 12 base.
+Base: Halium 16 vendor, 6.1.172 android14 GKI kernel, LuneOS `wrynose`. For an Android 12 base, see [docs/ANDROID-12.md](docs/ANDROID-12.md).
 
 ## Related repos (all `achunt2143`)
 

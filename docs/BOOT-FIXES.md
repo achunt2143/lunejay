@@ -3,7 +3,7 @@
 For someone porting on a different Android base. Updated 2026-12-03.
 
 Our base is a **Halium 16 vendor** (`ro.vendor.build.version.release=16`, sdk 36) with the **6.1.172 android14 GKI kernel**.
-Nothing here was tested on an Android 12 base. "Agnostic" means *the cause is Tensor hardware, the GKI kernel, the LXC container
+Nothing here was tested on an Android 12 base; for that, see [ANDROID-12.md](ANDROID-12.md). "Agnostic" means *the cause is Tensor hardware, the GKI kernel, the LXC container
 model or Halium plumbing rather than the Android release*. Items marked **A16-only** can be skipped on an older vendor.
 
 Where each fix lives (repo, branch, commit) is in [REPOS-AND-BRANCHES.md](REPOS-AND-BRANCHES.md). How to build and flash is in
