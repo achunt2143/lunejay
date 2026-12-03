@@ -25,6 +25,7 @@ Paths such as `~/luneos-build/...` in the scripts and READMEs are the original a
 | 12 | power policy (bench vs field) | documented | none | `pm.*` |
 | 13 | camera (photo and video, both cameras) | works through gst-droid/droidmedia; the missing `ro.product.product.*` fixed | `0001` (adaptation) | `camera.*` (still, front, video, video_front, props, ...) |
 | 14 | cellular up to the SIM | verified without a SIM (7 pass); SIM tests written, skip until a SIM; first-SIM checklist | none | `cell.*` |
+| 15 | Bluetooth stuck at "initializing": bluebinder treats an early ENXIO as HAL death, then `close()` crashes the uninitialized HAL | diagnosed (Android 12 base), workaround `systemctl restart bluebinder`; no patch yet | proposed bluebinder change | `bt.*`, plus `close reply` count over several boots |
 
 Tools: `apply-series.sh` (the whole layer series), `tools/mkpatch.py` (layer patch from files, checks it applies), `tools/oe-build.sh` (cross-build a modified source tree with a
 recipe's saved bitbake environment, no bitbake), `tools/gen-cookbook.sh`, `tools/udfps-calibrate.sh`.
@@ -33,6 +34,7 @@ one, `bitbake <recipe>`. Carried local commits: meta-webos-ports 13, meta-smartp
 
 ## Still open
 
+* **Bluetooth startup race (15):** needs a bluebinder change; workaround is restarting `bluebinder`.
 * **Power (12):** documented; nothing to fix (bench policy: `suspend_with_charger = false`, the `luneos-adb` wake lock).
 * **Fingerprint (08):** blocked by Trusty `tdp` (RPMB-authoritative, no intact copy); factory calibration is installed.
 * **Cellular (14):** everything up to the SIM is verified; waiting for a SIM for `cell.network`, `cell.signal`, `cell.data` and the manual call/SMS check (carrier limits in 14).
