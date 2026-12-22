@@ -17,7 +17,7 @@ LuneOS on the **Google Pixel 6a (bluejay, Tensor GS101)**: the notes, fix patche
 ## State
 
 The phone boots LuneOS with working display, Wi-Fi, Bluetooth, audio, camera, GNSS, haptics, torch, barometer and sensors.
-Open: fingerprint (works again on stock Android since 2026-12-22, see [fingerprint-recovery/](fingerprint-recovery/README.md); not yet tried in LuneOS), and cellular with a SIM (untested, no SIM).
+Fingerprint enrolls and unlocks in LuneOS since 2026-12-22, see [fingerprint-recovery/](fingerprint-recovery/README.md). Open: cellular with a SIM (untested, no SIM).
 Base: Halium 16 vendor, 6.1.172 android14 GKI kernel, LuneOS `wrynose`. Nothing was tested on an Android 12 base.
 
 ## Related repos (all `achunt2143`)

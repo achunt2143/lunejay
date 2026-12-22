@@ -181,7 +181,7 @@ they are already in the `bluejay/hardware-fixes` branch.
 
 ## 10. Known open issues
 
-* **Fingerprint**: blocked by the Trusty `tdp` filesystem (RPMB-authoritative, no intact copy). Google's UDFPS calibration is installed.
+* **Fingerprint**: works since 2026-12-22 with the `bluejay-trusty-storage-fixup` recipe and an intact Trusty vault. If yours is broken, see [fingerprint-recovery](../fingerprint-recovery/README.md).
 * **Cellular with a SIM**: everything up to the SIM is verified; voice/SMS depend on the carrier (IRadio 1.4, no IMS stack).
 * **Suspend** works but is blocked on a bench phone by a wake lock and `suspend_with_charger = false`.
 * **Waydroid** runs with software GL (Mali is kbase here, no DRM render node).

@@ -1,7 +1,7 @@
 # How we got a Pixel 6a fingerprint reader back from the dead
 
 Written 2026-12-22. Phone: Pixel 6a (`bluejay`, Tensor GS101), unlocked bootloader.
-Status: **working on rooted stock Android** (Android 16, build BP4A.251205.006), including after a restart. Not yet tried under LuneOS.
+Status: **working in LuneOS and on rooted stock Android** (Android 16 vendor, build BP4A.251205.006), including after a restart.
 
 ## The short version
 
@@ -11,7 +11,8 @@ latest state in a chip area that nothing else can write. We put an old copy of t
 the two no longer matched, and Trusty refused the vault from then on.
 
 Google's calibration tool, a factory reset and a full reflash can't fix that. What did: **the right version of the vault was still sitting
-in deleted space on the phone.** We found it, rebuilt the file, tested it safely, and the reader works again.
+in deleted space on the phone.** We found it, rebuilt the file, tested it safely, and the reader works again,
+first on stock Android and then in LuneOS.
 
 If you only take three things from this page:
 
@@ -64,6 +65,9 @@ without root, which fooled us once.)
 | Dec 22, 14:56 | One finger enrolled, 3 of 3 matches | It works |
 | Dec 22, 15:02 | Still works after a restart | Backed up straight away |
 | Dec 22, 15:12 | Test boot with September's version of the last three blocks | All three refused. Working vault restored |
+| Dec 22, 15:56 | LuneOS flashed with the crash fix added, first boot | No crash, vault unchanged, calibration loads |
+| Dec 22, 15:59 | Finger enrolled in LuneOS: 20 steps in about 30 seconds | 2 of 2 matches, and 2 of 2 tries with a wrong finger refused |
+| Dec 22, 16:04 | Unlocks LuneOS after a restart, first touch, about a quarter of a second | Done |
 
 The order of events on December 21 is worked out from timestamps and from what we found afterwards. The fit is strong, but nobody
 was watching the file at the time.
@@ -157,8 +161,9 @@ vault, the persist partition and `mfg_data`, in two places.
   older versions we have, and the right ones aren't in any of our eight partition images. They hold one sensor
   baseline, its backup, and the backup of one settings file. The reader works without them.
 - With block 1811 blank, the sensor **can't save its small ongoing adjustments**. We don't know yet if that matters over months.
-- We haven't logged a wrong finger being refused.
-- LuneOS itself hasn't been booted with the repaired vault.
+- At startup Trusty still logs `block 1811, mac mismatch` and `Backing file probe failed, fs is corrupted`. That's the block we blanked, and
+  the reader works anyway.
+- The LuneOS test is a handful of unlocks on one phone over one afternoon. It isn't a long-term or security test.
 
 ## How not to break it: the LuneOS fix
 
@@ -169,8 +174,30 @@ In `meta-webos-ports`, recipe `bluejay-trusty-storage-fixup`, commit [6e830955e]
   that the restart used to make up for. The vendor partition isn't changed.
 - `bluejay-trusty-storage-fixup.sh` no longer touches the vault at all. It used to list it.
 
-Tested so far: 17 checks on dummy files in three shells, and the package builds. **Not yet tested on the phone.** Images built before
-December 22, 2026 still carry the old script, so don't flash those onto a phone with a working vault.
+Tested on the phone on December 22: on both LuneOS boots the script made the change, `storageproxyd` kept running, Trusty didn't crash
+and the vault stayed bit for bit the same. It also passes 17 checks on dummy files in three shells.
+
+**Check an image before you flash it onto a phone with a working vault.** Two separate things can be wrong with it:
+
+- It moves or replaces the vault. Images built from our own branches before December 22, 2026 can still carry the old script that does this.
+  The ready-made December 20 test kit (`bluejay_20261220_a16-8`) doesn't.
+- It has no fix for the restart. That kit doesn't have one, so we added ours.
+
+### Adding the fix to a ready-made image
+
+You don't need to rebuild LuneOS. `add-hook-to-image.py` puts the script into a copy of the `userdata` image and checks the result:
+
+    python3 add-hook-to-image.py userdata.img 56-bluejay-trusty-storage userdata-fixed.img
+
+Get `56-bluejay-trusty-storage` from the commit above. The image has to have the folder `/var/lib/lxc/android/pre-start.d`, and the tool stops if it
+doesn't. Then flash the new file in place of the kit's own `userdata` image. **Flashing it erases everything on userdata**, including your enrolled fingers.
+The vault isn't on userdata, so it stays.
+
+After the first boot, check that it ran:
+
+    adb shell "dmesg | grep bluejay-trusty-storage; getprop vendor.gf.cali.state"
+
+You want `storageproxyd restart removed` and `1`. Then set a PIN under Screen Lock in LuneOS's settings, and add a finger under Fingerprint.
 
 Other Tensor phones use similar startup files, so check yours for `restart storageproxyd` if you run Android in a container.
 

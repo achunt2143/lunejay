@@ -17,11 +17,11 @@ not match; `td` is cleared when its file is empty, **`tdp` is never auto-cleared
 `memory/bluejay-google-udfps-calibration-tool.md` and COOKBOOK 4.9. Checks: `luneos-hwtest run fp,sec.tdp`.
 
 **Update 2026-12-22: solved without a factory repair.** The matching version of the tdp file was still in deleted space on the persist
-partition. Rebuilt, it loads the calibration, and enrolling and matching work on stock Android. **Never move or replace
+partition. Rebuilt, it loads the calibration, and enrolling and matching work on stock Android and in LuneOS. **Never move or replace
 `/mnt/vendor/persist/ss/0`.** The statements below that this needs a Google repair are out of date.
 Full story and tools: [fingerprint-recovery](../../fingerprint-recovery/README.md).
 
-**To do.** Boot LuneOS with the storageproxyd restart fix and enroll there. Not a candidate for upstream.
+**Done 2026-12-22:** LuneOS booted with the storageproxyd restart fix, and a finger enrolls and unlocks there. Not a candidate for upstream.
 
 ## Backups re-checked (2026-11-23)
 
