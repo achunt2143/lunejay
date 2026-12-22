@@ -16,7 +16,11 @@ not match; `td` is cleared when its file is empty, **`tdp` is never auto-cleared
 `fs_init` flags are NONE), so only a matching persist file or a factory re-provision revives it. See
 `memory/bluejay-google-udfps-calibration-tool.md` and COOKBOOK 4.9. Checks: `luneos-hwtest run fp,sec.tdp`.
 
-**To do.** Nothing on our side until a way to reset tdp turns up. Not a candidate for upstream.
+**Update 2026-12-22: solved without a factory repair.** The matching version of the tdp file was still in deleted space on the persist
+partition. Rebuilt, it loads the calibration, and enrolling and matching work on stock Android. **Never move or replace
+`/mnt/vendor/persist/ss/0`.** The statements below that this needs a Google repair are out of date.
+
+**To do.** Boot LuneOS with the storageproxyd restart fix and enroll there. Not a candidate for upstream.
 
 ## Backups re-checked (2026-11-23)
 

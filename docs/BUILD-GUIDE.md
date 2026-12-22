@@ -162,7 +162,7 @@ Expected: adb in about 30 s, `systemctl is-system-running` = `running`, no faile
 | Boots to nothing, no rootfs | no `datapart=` in the cmdline | BOOT-FIXES #1 |
 | Userdata empty or read-only rootfs | flashed without the populated image, or no `.writable_image` | #2 |
 | `validate_descr: unexpected status 1`, AoC `Offline` | Trusty module order | #3 |
-| reboot every ~40 s, `trusty crashed` | stale Trusty storage files | #4 |
+| reboot every ~40 s, `trusty crashed` | `storageproxyd` restarted while Trusty is using it. Do **not** move `/mnt/vendor/persist/ss/0` | #4 |
 | reboot every ~32 s, `gpu_dvfs_kctx_init` | mali_kbase in the container | #5 |
 | panic ~13 s in, `exynos4_timer_resources` | unguarded pkvm modprobe shim | #6 |
 | reboot ~40 s, `dhd_ioctl_entry_local` | bcmdhd P2P wdev | #7 |

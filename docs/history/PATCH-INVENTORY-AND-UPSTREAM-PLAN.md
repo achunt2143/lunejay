@@ -430,6 +430,9 @@ Verified end to end on a genuinely fresh cold boot: real AoC hardware, `paplay` 
 cleanly. See `bluejay-trusty-storage-panic-root-cause` and `bluejay-audio-blocker-SOLVED`
 in project memory for the full trace.
 
+> **Corrected 2026-12-22:** the files were not the cause, a `storageproxyd` restart was. **Never move
+> `/mnt/vendor/persist/ss/0`:** it holds the fingerprint calibration and is never recreated. See BOOT-FIXES #4.
+
 ### Scaling: fully working, user-confirmed
 
 Both QML and web apps now scale correctly on device, confirmed by the user after
