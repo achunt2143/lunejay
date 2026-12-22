@@ -18,7 +18,7 @@ Paths such as `~/luneos-build/...` in the scripts and READMEs are the original a
 | 05 | haptics: evdev force feedback (`cs40l26`) | live + patch + built module | nyx-modules patch | `haptics.luna`, `haptics.accel`, `haptics.evdev` |
 | 06 | torch through the camera HAL | live + 2 patches + recipe; LED confirmed by the user | `0001`, `0002` | `torch.service`, `torch.chip`, `torch.light` |
 | 07 | rootfs.img grows when full | live + recipe draft | recipe draft | `sys.rootfs_free` |
-| 08 | Google UDFPS calibration | live (`mfg_data`) | none (device data) | fingerprint still blocked by Trusty tdp |
+| 08 | Google UDFPS calibration | live (`mfg_data`) | none (device data) | reader works on stock Android since 2026-12-22, see [fingerprint-recovery](../fingerprint-recovery/README.md); LuneOS untested |
 | 09 | barometer (QPressureSensor backend) | live + 2 patches | `0001` plugin, `0002` layer | `sensors.pressure` |
 | 10 | GNSS AIDL backend | live + 2 patches; outdoor fix confirmed by the user | `0001` source, `0002` layer | `gnss.nyx`, `gnss.engine`, `gnss.fix` (manual) |
 | 11 | magnetometer (read ~170 uT at first) | resolved: reads 48 uT once the phone is moved, HAL calibration works | none needed | `sensors.mag` |
@@ -34,7 +34,7 @@ one, `bitbake <recipe>`. Carried local commits: meta-webos-ports 13, meta-smartp
 ## Still open
 
 * **Power (12):** documented; nothing to fix (bench policy: `suspend_with_charger = false`, the `luneos-adb` wake lock).
-* **Fingerprint (08):** blocked by Trusty `tdp` (RPMB-authoritative, no intact copy); factory calibration is installed.
+* **Fingerprint (08):** the lost `tdp` file was recovered and the reader works on stock Android ([how](../fingerprint-recovery/README.md)). Next: boot LuneOS with the `storageproxyd` fix and enroll there.
 * **Cellular (14):** everything up to the SIM is verified; waiting for a SIM for `cell.network`, `cell.signal`, `cell.data` and the manual call/SMS check (carrier limits in 14).
 
 ## Validation

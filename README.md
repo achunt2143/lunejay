@@ -9,6 +9,7 @@ LuneOS on the **Google Pixel 6a (bluejay, Tensor GS101)**: the notes, fix patche
 | [docs/REPOS-AND-BRANCHES.md](docs/REPOS-AND-BRANCHES.md) | which fork and branch holds each fix, and how to combine them |
 | [boot-fixes/](boot-fixes/) | write-ups and helper for the GPU (`mali_kbase`) and Wi-Fi P2P panics |
 | [fixes/](fixes/README.md) | post-boot hardware fixes 01-14 (haptics, torch, GNSS, barometer, camera, rootfs grow, cellular) as patches with READMEs |
+| [fingerprint-recovery/](fingerprint-recovery/README.md) | how the broken fingerprint reader was brought back: what broke it, how to recover it, how not to break yours, and the tools |
 | [hwtest/](hwtest/README.md) | `luneos-hwtest`: a test menu in the LuneOS look plus a CLI, 117 tests, with a cookbook |
 | [build/](build/) | `make-userdata.sh` and `flash.sh` |
 | [docs/history/](docs/history/) | the original patch inventory and diagnoses (partly superseded) |
@@ -16,7 +17,7 @@ LuneOS on the **Google Pixel 6a (bluejay, Tensor GS101)**: the notes, fix patche
 ## State
 
 The phone boots LuneOS with working display, Wi-Fi, Bluetooth, audio, camera, GNSS, haptics, torch, barometer and sensors.
-Open: fingerprint (Trusty `tdp` filesystem is unusable), and cellular with a SIM (untested, no SIM).
+Open: fingerprint (works again on stock Android since 2026-12-22, see [fingerprint-recovery/](fingerprint-recovery/README.md); not yet tried in LuneOS), and cellular with a SIM (untested, no SIM).
 Base: Halium 16 vendor, 6.1.172 android14 GKI kernel, LuneOS `wrynose`. Nothing was tested on an Android 12 base.
 
 ## Related repos (all `achunt2143`)
